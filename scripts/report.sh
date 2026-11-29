@@ -136,13 +136,14 @@ if [[ -f "${CONFIG_FILE}" ]]; then
   ORG_NAME=$(python3 -c "import json; print(json.load(open('${CONFIG_FILE}')).get('organizationName', ''))" 2>/dev/null || true)
 fi
 
-# The model name lower-cased, without a `vendor/` route or a Bedrock-style
-# `vendor.` prefix, so a family token can only match at the start of the real
-# model name.
+# The model name lower-cased, without a `vendor/` route, an OpenAI `ft:`
+# fine-tune prefix or a Bedrock-style `vendor.` prefix, so a family token can
+# only match at the start of the real model name.
 model_family_name() {
   local name prefix
   name="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
   name="${name##*/}"
+  name="${name#ft:}"
   for prefix in global. anthropic. openai. google. x-ai.; do
     name="${name#"${prefix}"}"
   done
@@ -151,7 +152,7 @@ model_family_name() {
 
 # Prints openai or xai when the name starts with one of their family tokens.
 # The provider label and the cache-read rule both read this one list, so a row
-# is labelled OpenAI or xAI exactly when its cache read is added to its input.
+# gets its cache read added only when it is labelled OpenAI or xAI.
 family_provider() {
   case "$(model_family_name "$1")" in
     gpt-*|chatgpt-*|o1|o1-*|o3|o3-*|o4|o4-*) echo "openai" ;;
@@ -190,25 +191,23 @@ get_provider() {
 # prompt count, which includes the read. Anthropic's input leaves the cache
 # out and is sent as stored. Gemini is sent as stored on purpose: a bare
 # Gemini name can resolve to a price row that already bills the read beside
-# the input, and that pricing question is still open. hermes-revenium applies
-# the same rule; tests/fixtures/cache-read-cases.tsv is shared by both.
+# the input, and that pricing question is still open. OpenClaw records no
+# billing provider, so the model name alone decides. hermes-revenium applies
+# the same rule plus a billing-provider test; tests/fixtures/cache-read-cases.tsv
+# is shared by both.
 # ---------------------------------------------------------------------------
 input_includes_cache_read() {
-  local model provider
+  local model
   model="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
-  provider="$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')"
   case "${model}" in
     *claude*|*anthropic*|*gemini*) return 1 ;;
-  esac
-  case "${provider}" in
-    openai|azure*|xai|groq) return 0 ;;
   esac
   [[ -n "$(family_provider "${model}")" ]]
 }
 
 reported_input_tokens() {
-  local raw_model="$1" provider="$2" input="$3" cache_read="$4"
-  if input_includes_cache_read "${raw_model}" "${provider}" \
+  local raw_model="$1" input="$2" cache_read="$3"
+  if input_includes_cache_read "${raw_model}" \
     && [[ "${input}" =~ ^[0-9]+$ && "${cache_read}" =~ ^[0-9]+$ ]]; then
     echo $(( 10#${input} + 10#${cache_read} ))
   else
@@ -963,7 +962,7 @@ PY
     output_tokens=$(echo "${line}" | jq -r '.message.usage.output // .message.usage.output_tokens // 0')
     cache_read=$(echo "${line}" | jq -r '.message.usage.cacheRead // .message.usage.cache_read_input_tokens // 0')
     cache_create=$(echo "${line}" | jq -r '.message.usage.cacheWrite // .message.usage.cache_creation_input_tokens // 0')
-    input_tokens=$(reported_input_tokens "${raw_model}" "${provider}" "${input_tokens}" "${cache_read}")
+    input_tokens=$(reported_input_tokens "${raw_model}" "${input_tokens}" "${cache_read}")
     total_tokens=$(echo "${line}" | jq -r '
       .message.usage as $u
       | ($u.totalTokens

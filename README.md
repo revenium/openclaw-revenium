@@ -212,7 +212,7 @@ A background cron job (`cron.sh`) runs **every minute by default** and performs 
 
 Reads OpenClaw session JSONL files, extracts token usage for each assistant completion, and ships events to Revenium via `revenium meter completion` with:
 
-- Model name and provider, derived from the model string in any letter case. A model counts as OpenAI or xAI only when its name starts with one of their family names, such as `gpt-`, `o3` or `grok-`
+- Model name and provider, derived from the model string in any letter case. A model counts as OpenAI or xAI only when its name starts with one of their family names, such as `gpt-`, `o3` or `grok-`, once a route such as `openai/`, an OpenAI fine-tune `ft:` or a Bedrock prefix such as `openai.` is set aside.
 - Token counts (input, output, cache read, cache write, total from the API). For OpenAI and xAI models the input sent includes the cache read, as those providers count it; for Anthropic and Gemini it excludes it
 - Operation type (`CHAT`, `TOOL_CALL`, or `GUARDRAIL`)
 - Trace ID linking related completions within a conversation turn
