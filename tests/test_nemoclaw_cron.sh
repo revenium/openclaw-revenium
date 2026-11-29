@@ -84,9 +84,12 @@ fail() { echo "FAIL: $1"; ((FAIL++)) || true; }
 # Re-pinned 2026-11-29: report.sh sets aside an OpenAI `ft:` fine-tune prefix
 # before the family test, and the cache-read rule reads the model name only.
 #   scripts/report.sh = 896d2969073d73391429d17c33f8add45128a58f8962b69673bc0d57e0372690
+# Re-pinned 2026-11-29: report.sh sends an OpenAI `ft:` fine-tune's input as
+# stored, because Revenium finds no price row for a full fine-tune id.
+#   scripts/report.sh = cbf4322c661b0401acd984f31cfacac5a5d1bba6553a7f082a069a6710e8c577
 # ---------------------------------------------------------------------------
 SC4_CRON_SHA="6cdff1c49d03bdd69c10b6b6065e23e7ac1584a403da253c56d8e6d0ca635085"
-SC4_REPORT_SHA="896d2969073d73391429d17c33f8add45128a58f8962b69673bc0d57e0372690"
+SC4_REPORT_SHA="cbf4322c661b0401acd984f31cfacac5a5d1bba6553a7f082a069a6710e8c577"
 SC4_GUARDRAIL_SHA="d984172b7b1ae7a1241167a36571ccf538d4ccda4189bc8ab1401cb2a0a099be"
 
 # ---------------------------------------------------------------------------

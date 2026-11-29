@@ -191,8 +191,10 @@ get_provider() {
 # prompt count, which includes the read. Anthropic's input leaves the cache
 # out and is sent as stored. Gemini is sent as stored on purpose: a bare
 # Gemini name can resolve to a price row that already bills the read beside
-# the input, and that pricing question is still open. OpenClaw records no
-# billing provider, so the model name alone decides. hermes-revenium applies
+# the input, and that pricing question is still open. An OpenAI fine-tune
+# (`ft:...`) keeps its openai label but is sent as stored too: Revenium finds
+# no price row for a full fine-tune id, so it keeps the read beside the input.
+# OpenClaw records no billing provider, so the model name alone decides. hermes-revenium applies
 # the same rule plus a billing-provider test; tests/fixtures/cache-read-cases.tsv
 # is shared by both.
 # ---------------------------------------------------------------------------
@@ -200,7 +202,7 @@ input_includes_cache_read() {
   local model
   model="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
   case "${model}" in
-    *claude*|*anthropic*|*gemini*) return 1 ;;
+    *claude*|*anthropic*|*gemini*|ft:*|*/ft:*) return 1 ;;
   esac
   [[ -n "$(family_provider "${model}")" ]]
 }
