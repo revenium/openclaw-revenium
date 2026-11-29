@@ -58,6 +58,21 @@ mk_event "${DB}" "${SID}" 2 "$(usage_event 2 resp-grok grok-4 300 700 0 2026-01-
 mk_event "${DB}" "${SID}" 3 "$(usage_event 3 resp-write gpt-5.1 100 600 50 2026-01-01T10:03:00.000Z)"
 mk_event "${DB}" "${SID}" 4 "$(usage_event 4 resp-claude claude-sonnet-4-6 74 4000 100 2026-01-01T10:04:00.000Z)"
 
+# The shared provider and input rule table (the same file ships in
+# hermes-revenium). OpenClaw records no billing provider, so only rows with an
+# empty provider column apply here.
+CASES="${SCRIPT_DIR}/fixtures/cache-read-cases.tsv"
+case_rows() { awk -F'\t' '!/^#/ && $1 != "model" && $2 == ""' "${CASES}"; }
+seq=5
+while IFS= read -r row; do
+  model="$(cut -f1 <<<"${row}")"
+  input="$(cut -f3 <<<"${row}")"
+  read_tokens="$(cut -f4 <<<"${row}")"
+  mk_event "${DB}" "${SID}" "${seq}" \
+    "$(usage_event "${seq}" "resp-case-${seq}" "${model}" "${input}" "${read_tokens}" 0 "2026-01-01T11:$(printf '%02d' "${seq}"):00.000Z")"
+  seq=$((seq + 1))
+done < <(case_rows)
+
 OPENCLAW_HOME="${TMP_HOME}" HOME="${TMP_FAKE_HOME}" bash "${REPORT_SH}" >/dev/null 2>&1 || true
 
 # Each `meter completion` call appends its argv one per line; pair each
@@ -90,6 +105,16 @@ expect resp-gemini  --input-tokens      200  "Gemini input is sent as stored, wi
 expect resp-grok    --input-tokens      1000 "xAI input includes the cache read"
 expect resp-write   --input-tokens      700  "OpenAI input adds the read but not the cache write"
 expect resp-claude  --input-tokens      74   "Anthropic input stays without the cache"
+
+seq=5
+while IFS= read -r row; do
+  model="$(cut -f1 <<<"${row}")"
+  want_provider="$(cut -f5 <<<"${row}")"
+  want_input="$(cut -f6 <<<"${row}")"
+  expect "resp-case-${seq}" --provider     "${want_provider}" "shared rule: ${model} is sent as provider ${want_provider}"
+  expect "resp-case-${seq}" --input-tokens "${want_input}"    "shared rule: ${model} is sent input ${want_input}"
+  seq=$((seq + 1))
+done < <(case_rows)
 
 echo ""
 echo "Results: ${PASS} passed, ${FAIL} failed"

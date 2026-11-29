@@ -1,0 +1,25 @@
+# Shared provider and input rule cases. The same bytes live in both Revenium agent
+# sender repositories: change both copies together. Tab separated; an empty provider means
+# the sender recorded none. expected_provider is what the main send path labels the row.
+model	provider	input	cache_read	expected_provider	expected_input
+gpt-4o		1000	4000	openai	5000
+GPT-4o		1000	4000	openai	5000
+openai/gpt-4o		1000	4000	openai	5000
+O3-mini		1000	4000	openai	5000
+o1		1000	4000	openai	5000
+o4-mini		1000	4000	openai	5000
+chatgpt-4o-latest		1000	4000	openai	5000
+grok-3		1000	4000	xai	5000
+openai.gpt-oss-120b-1:0		1000	4000	openai	5000
+llama-3-70b-gptq		1000	4000	meta	1000
+foo-o3-bar		1000	4000	unknown	1000
+turbo4-model		1000	4000	unknown	1000
+claude-sonnet-4-6		1000	4000	anthropic	1000
+gemini-2.5-pro		1000	4000	google	1000
+my-gpt-wrapper	custom	1000	4000	custom	1000
+my-deployment	azure	1000	4000	azure	5000
+openai.gpt-oss-120b-1:0	bedrock	1000	4000	aws	5000
+us.anthropic.claude-sonnet-4-5	bedrock	1000	4000	anthropic	1000
+gpt-4o	auto	1000	4000	openai	5000
+my-gpt-wrapper	openrouter	1000	4000	openrouter	1000
+openai/gpt-4o	openrouter	1000	4000	openai	5000
