@@ -14,9 +14,16 @@ openai.gpt-oss-120b-1:0		1000	4000	openai	5000
 llama-3-70b-gptq		1000	4000	meta	1000
 foo-o3-bar		1000	4000	unknown	1000
 turbo4-model		1000	4000	unknown	1000
+ft:gpt-4o-mini:my-org::abc123		1000	4000	openai	5000
+a/b/gpt-4o		1000	4000	openai	5000
+o4x-model		1000	4000	unknown	1000
+o1preview		1000	4000	unknown	1000
+Gemini-2.5-Pro		1000	4000	google	1000
+gpt-4o-gemini-proxy		1000	4000	openai	1000
 claude-sonnet-4-6		1000	4000	anthropic	1000
 gemini-2.5-pro		1000	4000	google	1000
 my-gpt-wrapper	custom	1000	4000	custom	1000
+ft:gpt-4o-mini:my-org::abc123	custom	1000	4000	custom	5000
 my-deployment	azure	1000	4000	azure	5000
 openai.gpt-oss-120b-1:0	bedrock	1000	4000	aws	5000
 us.anthropic.claude-sonnet-4-5	bedrock	1000	4000	anthropic	1000
