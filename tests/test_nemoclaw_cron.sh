@@ -75,9 +75,21 @@ fail() { echo "FAIL: $1"; ((FAIL++)) || true; }
 # Re-pinned 2026-10-24: guardrail-check.sh now writes updatedAt/_maxAgeSeconds
 # and warns on an unreadable config.json, so skipped enforcement is visible.
 #   scripts/guardrail-check.sh = d984172b7b1ae7a1241167a36571ccf538d4ccda4189bc8ab1401cb2a0a099be
+# Re-pinned 2026-11-27: report.sh sends input plus cache read on OpenAI-family
+# models, which is what Revenium expects there. Gemini is left out of that.
+#   scripts/report.sh = 5c0360a81165955adb71fc513a109ed80664ff8bfea424008518fd3a1f1a78e3
+# Re-pinned 2026-11-28: report.sh labels the provider and adds the cache read
+# from one anchored, lower-cased model family list.
+#   scripts/report.sh = 12d07b1ac0a6c99174382ad097a277332e215041888d241cc62cb7efd3807d24
+# Re-pinned 2026-11-29: report.sh sets aside an OpenAI `ft:` fine-tune prefix
+# before the family test, and the cache-read rule reads the model name only.
+#   scripts/report.sh = 896d2969073d73391429d17c33f8add45128a58f8962b69673bc0d57e0372690
+# Re-pinned 2026-11-29: report.sh sends an OpenAI `ft:` fine-tune's input as
+# stored, because Revenium finds no price row for a full fine-tune id.
+#   scripts/report.sh = cbf4322c661b0401acd984f31cfacac5a5d1bba6553a7f082a069a6710e8c577
 # ---------------------------------------------------------------------------
 SC4_CRON_SHA="6cdff1c49d03bdd69c10b6b6065e23e7ac1584a403da253c56d8e6d0ca635085"
-SC4_REPORT_SHA="0588982e13e65a55b57cb75c048f877acc9c1136679831a7d50e76a4ed71b216"
+SC4_REPORT_SHA="cbf4322c661b0401acd984f31cfacac5a5d1bba6553a7f082a069a6710e8c577"
 SC4_GUARDRAIL_SHA="d984172b7b1ae7a1241167a36571ccf538d4ccda4189bc8ab1401cb2a0a099be"
 
 # ---------------------------------------------------------------------------
